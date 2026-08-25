@@ -2,102 +2,67 @@ package com.crisbox.app.api
 
 import com.crisbox.app.models.Movie
 
+/**
+ * SampleData provides a curated fallback catalog used only when network is unavailable.
+ * All entries use real-looking data structures matching the fixed Movie model.
+ * Note: posterUrl / backdropUrl are now computed properties on Movie.
+ * For sample data we use the cover object approach.
+ */
 object SampleData {
 
-    val heroMovie = Movie(
-        id = "2197629256807636888",
-        title = "Backrooms [Hindi]",
-        posterUrl = "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=800&q=80",
-        backdropUrl = "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=1200&q=80",
-        genre = "Sci-Fi • Thriller • Mystery",
-        year = "2024",
+    private fun makeMovie(
+        id: String, title: String, poster: String, backdrop: String = "",
+        genre: String = "Action", year: String = "2024", rating: String = "7.5",
+        description: String = "", subjectType: Int = 1
+    ) = Movie(
+        id = id,
+        title = title,
+        cover = com.crisbox.app.models.CoverImage(url = poster),
+        horizontalCover = if (backdrop.isNotEmpty()) com.crisbox.app.models.CoverImage(url = backdrop) else null,
+        genre = genre,
+        year = year,
+        imdbRatingValue = rating,
+        description = description,
+        subjectType = subjectType
+    )
+
+    val heroMovie = makeMovie(
+        id = "sample_1",
+        title = "Oppenheimer",
+        poster = "https://image.tmdb.org/t/p/w500/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg",
+        backdrop = "https://image.tmdb.org/t/p/w1280/rLb2cwF3Pazuxaj0sRXQ037tGl1.jpg",
+        genre = "Drama, History, Thriller",
+        year = "2023",
         rating = "8.9",
-        description = "An immersive journey into the enigmatic liminal labyrinth known as The Backrooms. Survival is uncertain as strange anomalies and entities lurk around every endless yellow hallway.",
-        subjectType = 1,
-        duration = "1h 58m",
-        videoUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
+        description = "The story of American scientist J. Robert Oppenheimer and his role in the development of the atomic bomb."
     )
 
     val trendingMovies = listOf(
-        heroMovie,
-        Movie(
-            id = "5091094358426900488",
-            title = "Welcome to the Jungle",
-            posterUrl = "https://images.unsplash.com/photo-1574375927938-d5a98e8ffe85?w=500&q=80",
-            backdropUrl = "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=1200&q=80",
-            genre = "Action • Comedy",
-            year = "2024",
-            rating = "8.7",
-            description = "A hilarious and explosive expedition through uncharted terrain with an eccentric cast of characters facing high-stakes wildlife and traps.",
-            subjectType = 1,
-            videoUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4"
-        ),
-        Movie(
-            id = "8826677989518759008",
-            title = "Awarapan 2",
-            posterUrl = "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=500&q=80",
-            backdropUrl = "https://images.unsplash.com/photo-1478760329108-5c3ed9d495a0?w=1200&q=80",
-            genre = "Action • Crime • Drama",
-            year = "2024",
-            rating = "8.8",
-            description = "A gripping tale of loyalty, betrayal, and redemption against the dark underbelly of the urban crime syndicate.",
-            subjectType = 1,
-            videoUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"
-        ),
-        Movie(
-            id = "5803616444852098376",
-            title = "Balan: The Boy",
-            posterUrl = "https://images.unsplash.com/photo-1534447677768-be436bb09401?w=500&q=80",
-            backdropUrl = "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=1200&q=80",
-            genre = "Adventure • Drama",
-            year = "2024",
-            rating = "8.6",
-            description = "An inspiring and heartfelt story of courage and family resilience following young Balan through extraordinary challenges.",
-            subjectType = 1,
-            videoUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4"
-        )
+        makeMovie("t1", "Dune: Part Two", "https://image.tmdb.org/t/p/w500/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg", genre = "Sci-Fi, Adventure", year = "2024", rating = "8.5"),
+        makeMovie("t2", "Oppenheimer", "https://image.tmdb.org/t/p/w500/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg", genre = "Drama, History", year = "2023", rating = "8.9"),
+        makeMovie("t3", "Deadpool & Wolverine", "https://image.tmdb.org/t/p/w500/8cdWjvZQUExUUTzyp4t6EDMubfO.jpg", genre = "Action, Comedy", year = "2024", rating = "7.7"),
+        makeMovie("t4", "Furiosa", "https://image.tmdb.org/t/p/w500/iADOJ8Zymht2JPMoy3R7xceZprc.jpg", genre = "Action, Thriller", year = "2024", rating = "7.8"),
+        makeMovie("t5", "Inside Out 2", "https://image.tmdb.org/t/p/w500/vpnVM9B6NMmQpWeZvzLvDESb2QY.jpg", genre = "Animation", year = "2024", rating = "7.8"),
+        makeMovie("t6", "Alien: Romulus", "https://image.tmdb.org/t/p/w500/b33nnKl1GSFbao4l3fZDDqsMx0F.jpg", genre = "Horror, Sci-Fi", year = "2024", rating = "7.2"),
+        makeMovie("t7", "A Quiet Place: Day One", "https://image.tmdb.org/t/p/w500/yrpPYKijwdMHyTGIOd1iK1h0Xno.jpg", genre = "Horror, Drama", year = "2024", rating = "6.9"),
+        makeMovie("t8", "Kingdom of the Planet of the Apes", "https://image.tmdb.org/t/p/w500/gKkl37BQuKTanygYQG1pyYgLVgf.jpg", genre = "Sci-Fi, Action", year = "2024", rating = "7.1"),
     )
 
     val actionMovies = listOf(
-        Movie(
-            id = "7520241308863452176",
-            title = "Bhikhari Boss",
-            posterUrl = "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=500&q=80",
-            backdropUrl = "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=1200&q=80",
-            genre = "Action • Comedy",
-            year = "2024",
-            rating = "8.4",
-            description = "A street-smart undercover mastermind rises from nothing to challenge corrupt corporations with raw courage and humor.",
-            subjectType = 1,
-            videoUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4"
-        ),
-        Movie(
-            id = "5214661028704913008",
-            title = "Thukra ke mera pyaar",
-            posterUrl = "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=500&q=80",
-            backdropUrl = "https://images.unsplash.com/photo-1574375927938-d5a98e8ffe85?w=1200&q=80",
-            genre = "Romantic Action • Drama",
-            year = "2024",
-            rating = "8.5",
-            description = "An epic romance fueled by retribution, passion, and thrilling confrontations.",
-            subjectType = 1,
-            videoUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyBlazes.mp4"
-        )
+        makeMovie("a1", "Mad Max: Fury Road", "https://image.tmdb.org/t/p/w500/8tZYtuWezp8JbcsvHYO0O46tFbo.jpg", genre = "Action, Adventure", year = "2015", rating = "8.1"),
+        makeMovie("a2", "John Wick 4", "https://image.tmdb.org/t/p/w500/vZloFAK7NmvMGKE7VkF5UHaz0I.jpg", genre = "Action, Thriller", year = "2023", rating = "7.7"),
+        makeMovie("a3", "Top Gun: Maverick", "https://image.tmdb.org/t/p/w500/62HCnUTziyWcpDaBO2i1DX17ljH.jpg", genre = "Action, Drama", year = "2022", rating = "8.3"),
+        makeMovie("a4", "Mission: Impossible 7", "https://image.tmdb.org/t/p/w500/NNxYkU70HPurnNCSiCjYAmacwm.jpg", genre = "Action, Thriller", year = "2023", rating = "7.7"),
+        makeMovie("a5", "The Batman", "https://image.tmdb.org/t/p/w500/74xTEgt7R36Fpooo50r9T25onhq.jpg", genre = "Action, Drama", year = "2022", rating = "7.8"),
+        makeMovie("a6", "Avatar: The Way of Water", "https://image.tmdb.org/t/p/w500/t6HIqrRAclMCA60NsSmeqe9RmNV.jpg", genre = "Sci-Fi, Action", year = "2022", rating = "7.6"),
     )
 
     val sciFiMovies = listOf(
-        heroMovie,
-        Movie(
-            id = "3321826263878222784",
-            title = "Leanne Chronicles",
-            posterUrl = "https://images.unsplash.com/photo-1478760329108-5c3ed9d495a0?w=500&q=80",
-            backdropUrl = "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=1200&q=80",
-            genre = "Sci-Fi • Cyberpunk",
-            year = "2024",
-            rating = "9.1",
-            description = "In a neon-drenched futuristic megacity, an enigmatic operative uncovers a conspiracy that alters artificial consciousness forever.",
-            subjectType = 2,
-            videoUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4"
-        )
+        makeMovie("s1", "Interstellar", "https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg", genre = "Sci-Fi, Drama", year = "2014", rating = "8.6"),
+        makeMovie("s2", "The Martian", "https://image.tmdb.org/t/p/w500/5BHuvQ6p9kfc091Z8RiFNhCwL4b.jpg", genre = "Sci-Fi, Adventure", year = "2015", rating = "8.0"),
+        makeMovie("s3", "Arrival", "https://image.tmdb.org/t/p/w500/x2FJsf1ElAgr63Y3PNPtJrcmpoe.jpg", genre = "Sci-Fi, Drama", year = "2016", rating = "7.9"),
+        makeMovie("s4", "Blade Runner 2049", "https://image.tmdb.org/t/p/w500/gajva2L0rPYkEWjzgFlBXCAVBE5.jpg", genre = "Sci-Fi, Thriller", year = "2017", rating = "8.0"),
+        makeMovie("s5", "Dune", "https://image.tmdb.org/t/p/w500/d5NXSklpcvweasQiam7X474y9KO.jpg", genre = "Sci-Fi, Adventure", year = "2021", rating = "8.0"),
+        makeMovie("s6", "The Matrix", "https://image.tmdb.org/t/p/w500/f89U3ADr1oiB1s9GkdPOEpXUk5H.jpg", genre = "Sci-Fi, Action", year = "1999", rating = "8.7"),
     )
 }

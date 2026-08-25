@@ -2,80 +2,79 @@
 <com.google.android.material.card.MaterialCardView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="132dp"
-    android:layout_height="194dp"
-    android:layout_marginEnd="12dp"
-    android:layout_marginTop="4dp"
-    android:layout_marginBottom="6dp"
+    android:layout_width="130dp"
+    android:layout_height="190dp"
+    android:layout_marginEnd="10dp"
     app:cardCornerRadius="14dp"
     app:cardElevation="4dp"
-    app:strokeWidth="1dp"
-    app:strokeColor="@color/card_stroke"
-    app:cardBackgroundColor="@color/card_dark"
-    android:clickable="true"
-    android:focusable="true"
-    android:foreground="?attr/selectableItemBackground">
+    app:strokeWidth="0dp"
+    app:cardBackgroundColor="@color/card_dark">
 
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
+        <!-- Poster Image -->
         <ImageView
             android:id="@+id/ivPoster"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:scaleType="centerCrop"
-            android:contentDescription="@string/app_name" />
+            android:contentDescription="Movie Poster" />
 
-        <!-- Rating Pill Top-Right -->
+        <!-- Bottom gradient for readability -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="70dp"
+            android:layout_gravity="bottom"
+            android:background="@drawable/bg_card_bottom_gradient" />
+
+        <!-- Rating badge top-right -->
         <TextView
             android:id="@+id/tvRating"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="top|end"
-            android:layout_margin="8dp"
-            android:background="@drawable/bg_glass_pill"
-            android:paddingHorizontal="7dp"
-            android:paddingVertical="3dp"
-            android:text="⭐ 8.9"
+            android:layout_margin="7dp"
+            android:text="⭐ 8.5"
             android:textColor="@color/gold_star"
-            android:textSize="10sp"
-            android:textStyle="bold" />
+            android:textSize="9sp"
+            android:textStyle="bold"
+            android:paddingHorizontal="6dp"
+            android:paddingVertical="3dp"
+            android:background="@drawable/bg_rating_badge" />
 
-        <!-- Bottom Fade Gradient -->
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="72dp"
-            android:layout_gravity="bottom"
-            android:background="@drawable/bg_gradient_bottom" />
-
+        <!-- Info at bottom -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="bottom"
             android:orientation="vertical"
-            android:padding="10dp">
+            android:padding="8dp">
 
             <TextView
                 android:id="@+id/tvMovieTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="@color/white"
-                android:textSize="13sp"
+                android:text="Movie Title"
+                android:textColor="#FFFFFF"
+                android:textSize="11sp"
                 android:textStyle="bold"
-                android:maxLines="1"
-                android:ellipsize="end" />
+                android:maxLines="2"
+                android:ellipsize="end"
+                android:shadowColor="#AA000000"
+                android:shadowRadius="4" />
 
             <TextView
                 android:id="@+id/tvYearGenre"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="@color/text_secondary"
-                android:textSize="11sp"
+                android:text="2024 • Movie"
+                android:textColor="#AAFFFFFF"
+                android:textSize="9sp"
                 android:layout_marginTop="2dp"
                 android:maxLines="1"
                 android:ellipsize="end" />
         </LinearLayout>
-
     </FrameLayout>
 </com.google.android.material.card.MaterialCardView>

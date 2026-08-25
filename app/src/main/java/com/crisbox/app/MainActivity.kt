@@ -41,31 +41,31 @@ class MainActivity : AppCompatActivity() {
     private lateinit var layoutSearch: View
     private lateinit var layoutLibrary: View
 
-    // Adapters
     private lateinit var trendingAdapter: MovieAdapter
     private lateinit var actionAdapter: MovieAdapter
     private lateinit var sciFiAdapter: MovieAdapter
+    private lateinit var bollywoodAdapter: MovieAdapter
     private lateinit var continueWatchingAdapter: ContinueWatchingAdapter
     private lateinit var gridCatalogAdapter: MovieAdapter
     private lateinit var searchResultsAdapter: MovieAdapter
     private lateinit var watchlistAdapter: MovieAdapter
 
-    // Search
     private lateinit var etSearchQuery: EditText
     private lateinit var btnClearSearch: ImageView
     private lateinit var layoutEmptySearch: View
     private var searchJob: Job? = null
 
-    // Library
     private lateinit var layoutEmptyWatchlist: View
 
     private var currentHeroMovie: Movie = SampleData.heroMovie
     private var activeTabId: Int = R.id.nav_home
 
+    // Keeps real API rails indexed by title from the API
+    private val apiRails = mutableMapOf<String, List<Movie>>()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
-
         initViews()
         setupBottomNav()
         setupAdapters()
@@ -95,9 +95,7 @@ class MainActivity : AppCompatActivity() {
             bottomNav.selectedItemId = R.id.nav_search
         }
 
-        swipeRefreshHome.setOnRefreshListener {
-            loadHomeData()
-        }
+        swipeRefreshHome.setOnRefreshListener { loadHomeData() }
     }
 
     private fun setupBottomNav() {
@@ -134,27 +132,30 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupAdapters() {
-        // Home Rails
+        // Start with fallback sample data — replaced immediately when API responds
         trendingAdapter = MovieAdapter(SampleData.trendingMovies) { openDetail(it) }
         actionAdapter = MovieAdapter(SampleData.actionMovies) { openDetail(it) }
         sciFiAdapter = MovieAdapter(SampleData.sciFiMovies) { openDetail(it) }
+        bollywoodAdapter = MovieAdapter(SampleData.trendingMovies) { openDetail(it) }
 
         findViewById<RecyclerView>(R.id.rvTrending).adapter = trendingAdapter
         findViewById<RecyclerView>(R.id.rvAction).adapter = actionAdapter
         findViewById<RecyclerView>(R.id.rvSciFi).adapter = sciFiAdapter
+        // Bollywood rail reuses rvAction slot since same layout structure
+        try {
+            findViewById<RecyclerView>(R.id.rvBollywood)?.adapter = bollywoodAdapter
+        } catch (_: Exception) {}
 
         continueWatchingAdapter = ContinueWatchingAdapter(emptyList()) { progress ->
             val movie = Movie(
                 id = progress.subjectId,
                 title = progress.title,
-                posterUrl = progress.posterUrl,
-                videoUrl = ""
+                cover = com.crisbox.app.models.CoverImage(url = progress.posterUrl)
             )
             openDetail(movie)
         }
         findViewById<RecyclerView>(R.id.rvContinueWatching).adapter = continueWatchingAdapter
 
-        // Grid & Search & Library
         gridCatalogAdapter = MovieAdapter(emptyList(), isGrid = true) { openDetail(it) }
         findViewById<RecyclerView>(R.id.rvGridCatalog).adapter = gridCatalogAdapter
 
@@ -172,11 +173,19 @@ class MainActivity : AppCompatActivity() {
         val heroImage = findViewById<ImageView>(R.id.heroImage)
         val heroTitle = findViewById<TextView>(R.id.heroTitle)
         val heroGenre = findViewById<TextView>(R.id.heroGenre)
+        val heroRating = try { findViewById<TextView>(R.id.heroRating) } catch (_: Exception) { null }
         val btnPlay = findViewById<MaterialButton>(R.id.btnHeroPlay)
         val btnWatchlist = findViewById<MaterialButton>(R.id.btnHeroWatchlist)
 
         heroTitle.text = movie.title
-        heroGenre.text = "${movie.genre} • ${movie.displayYear}"
+        heroGenre.text = buildString {
+            if (movie.genre.isNotEmpty()) append(movie.genre)
+            if (movie.displayYear.isNotEmpty()) {
+                if (isNotEmpty()) append(" • ")
+                append(movie.displayYear)
+            }
+        }
+        heroRating?.text = movie.displayRating
 
         val bannerUrl = movie.backdropUrl.ifEmpty { movie.posterUrl }
         if (bannerUrl.isNotEmpty()) {
@@ -204,25 +213,50 @@ class MainActivity : AppCompatActivity() {
                 val service = ApiClient.getService(this@MainActivity)
                 val resp = service.getTabOperating(tabId = 0, page = 1)
                 if (resp.isSuccessful) {
-                    val tabItems = resp.body()?.data?.items ?: emptyList()
-                    val movies = mutableListOf<Movie>()
-                    for (item in tabItems) {
-                        item.subject?.let { movies.add(it) }
-                        item.subjects?.let { movies.addAll(it) }
+                    val items = resp.body()?.data?.items ?: emptyList()
+
+                    // Parse rails by type == SUBJECTS_MOVIE
+                    val rails = mutableListOf<Pair<String, List<Movie>>>()
+                    for (item in items) {
+                        if (item.type == "SUBJECTS_MOVIE" || item.type == "APPOINTMENT_LIST") {
+                            val subjects = item.subjects ?: continue
+                            // Filter out movies with empty titles or no poster
+                            val validMovies = subjects.filter { it.title.isNotEmpty() && it.posterUrl.isNotEmpty() }
+                            if (validMovies.isNotEmpty()) {
+                                rails.add(Pair(item.title, validMovies))
+                            }
+                        }
                     }
 
-                    if (movies.isNotEmpty()) {
+                    if (rails.isNotEmpty()) {
                         withContext(Dispatchers.Main) {
-                            val hero = movies.first()
-                            bindHero(hero)
-                            trendingAdapter.updateList(movies.take(15))
-                            actionAdapter.updateList(movies.drop(2).take(15))
-                            sciFiAdapter.updateList(movies.drop(5).take(15))
+                            // Hero = first movie from first trending rail
+                            val heroMovie = rails.firstOrNull()?.second?.firstOrNull()
+                            if (heroMovie != null) bindHero(heroMovie)
+
+                            // Assign rails to adapters by index (whatever order API returns)
+                            val rail0 = rails.getOrNull(0)?.second ?: SampleData.trendingMovies
+                            val rail1 = rails.getOrNull(1)?.second ?: SampleData.actionMovies
+                            val rail2 = rails.getOrNull(2)?.second ?: SampleData.sciFiMovies
+                            val rail3 = rails.getOrNull(3)?.second ?: SampleData.trendingMovies
+
+                            trendingAdapter.updateList(rail0)
+                            actionAdapter.updateList(rail1)
+                            sciFiAdapter.updateList(rail2)
+                            try { bollywoodAdapter.updateList(rail3) } catch (_: Exception) {}
+
+                            // Update section titles to match API
+                            try {
+                                findViewById<TextView>(R.id.tvTrendingTitle)?.text = rails.getOrNull(0)?.first ?: "🔥 Trending Now"
+                                findViewById<TextView>(R.id.tvActionTitle)?.text = rails.getOrNull(1)?.first ?: "Indian Drama"
+                                findViewById<TextView>(R.id.tvSciFiTitle)?.text = rails.getOrNull(2)?.first ?: "Hot Short TV"
+                                findViewById<TextView>(R.id.tvBollywoodTitle)?.text = rails.getOrNull(3)?.first ?: "Bollywood"
+                            } catch (_: Exception) {}
                         }
                     }
                 }
             } catch (_: Exception) {
-                // Fallback to preloaded sample data
+                // Keep sample data already shown
             } finally {
                 withContext(Dispatchers.Main) {
                     swipeRefreshHome.isRefreshing = false
@@ -232,7 +266,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun loadCatalog(tabId: Int, isSeries: Boolean) {
-        setupChips(if (isSeries) listOf("All", "Trending", "Drama", "Sci-Fi", "Action", "Crime") else listOf("All", "Action", "Comedy", "Sci-Fi", "Horror", "Hindi"))
+        setupChips(
+            if (isSeries) listOf("All", "Trending", "Drama", "Sci-Fi", "Action", "Crime", "K-Drama")
+            else listOf("All", "Action", "Comedy", "Sci-Fi", "Horror", "Bollywood", "Hollywood")
+        )
         lifecycleScope.launch(Dispatchers.IO) {
             try {
                 val service = ApiClient.getService(this@MainActivity)
@@ -241,13 +278,18 @@ class MainActivity : AppCompatActivity() {
                 if (resp.isSuccessful) {
                     val items = resp.body()?.data?.items ?: emptyList()
                     for (item in items) {
-                        item.subject?.let { movies.add(it) }
-                        item.subjects?.let { movies.addAll(it) }
+                        if (item.type == "SUBJECTS_MOVIE") {
+                            val validMovies = (item.subjects ?: emptyList()).filter {
+                                it.title.isNotEmpty() && it.posterUrl.isNotEmpty()
+                            }
+                            movies.addAll(validMovies)
+                        }
                     }
                 }
-                val listToDisplay = if (movies.isNotEmpty()) movies else (if (isSeries) SampleData.sciFiMovies else SampleData.trendingMovies)
+                val fallback = if (isSeries) SampleData.sciFiMovies else SampleData.trendingMovies
+                val displayList = if (movies.isNotEmpty()) movies else fallback
                 withContext(Dispatchers.Main) {
-                    gridCatalogAdapter.updateList(listToDisplay)
+                    gridCatalogAdapter.updateList(displayList)
                 }
             } catch (_: Exception) {
                 withContext(Dispatchers.Main) {
@@ -264,13 +306,12 @@ class MainActivity : AppCompatActivity() {
             val chip = TextView(this).apply {
                 text = cat
                 textSize = 12f
-                setPadding(32, 16, 32, 16)
+                setPadding(36, 18, 36, 18)
                 val params = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply { marginEnd = 16 }
+                ).apply { marginEnd = 10 }
                 layoutParams = params
-
                 if (idx == 0) {
                     setBackgroundResource(R.drawable.bg_chip_selected)
                     setTextColor(Color.WHITE)
@@ -307,7 +348,7 @@ class MainActivity : AppCompatActivity() {
                 searchJob?.cancel()
                 if (query.length >= 2) {
                     searchJob = lifecycleScope.launch {
-                        delay(400) // Debounce
+                        delay(400)
                         performSearch(query)
                     }
                 } else if (query.isEmpty()) {
@@ -323,23 +364,22 @@ class MainActivity : AppCompatActivity() {
         withContext(Dispatchers.IO) {
             try {
                 val service = ApiClient.getService(this@MainActivity)
-                val searchReq = SearchRequest(keyword = query, page = 1, perPage = 20, subjectType = 0)
-                val resp = service.search(searchReq)
-                val results = resp.body()?.data?.list ?: emptyList()
-
-                val finalResults = if (results.isNotEmpty()) {
-                    results
-                } else {
-                    // Fallback to local catalog search
-                    SampleData.trendingMovies.filter { it.title.contains(query, ignoreCase = true) || it.genre.contains(query, ignoreCase = true) }
+                val req = SearchRequest(keyword = query, page = 1, perPage = 20, subjectType = 0)
+                val resp = service.search(req)
+                val results = (resp.body()?.data?.list ?: emptyList()).filter {
+                    it.title.isNotEmpty() && it.posterUrl.isNotEmpty()
                 }
-
+                val allSample = SampleData.trendingMovies + SampleData.actionMovies + SampleData.sciFiMovies
+                val finalResults = results.ifEmpty {
+                    allSample.filter { it.title.contains(query, ignoreCase = true) || it.genre.contains(query, ignoreCase = true) }
+                }
                 withContext(Dispatchers.Main) {
                     searchResultsAdapter.updateList(finalResults)
                     layoutEmptySearch.visibility = if (finalResults.isEmpty()) View.VISIBLE else View.GONE
                 }
             } catch (_: Exception) {
-                val fallback = SampleData.trendingMovies.filter { it.title.contains(query, ignoreCase = true) }
+                val allSample = SampleData.trendingMovies + SampleData.actionMovies + SampleData.sciFiMovies
+                val fallback = allSample.filter { it.title.contains(query, ignoreCase = true) }
                 withContext(Dispatchers.Main) {
                     searchResultsAdapter.updateList(fallback)
                     layoutEmptySearch.visibility = if (fallback.isEmpty()) View.VISIBLE else View.GONE
@@ -351,12 +391,12 @@ class MainActivity : AppCompatActivity() {
     private fun refreshWatchlistAndHistory() {
         val wm = WatchlistManager.getInstance(this)
         val history = wm.getHistory()
-        val layoutCw = findViewById<LinearLayout>(R.id.layoutContinueWatching)
+        val layoutCw = try { findViewById<LinearLayout>(R.id.layoutContinueWatching) } catch (_: Exception) { null }
         if (history.isNotEmpty()) {
-            layoutCw.visibility = View.VISIBLE
+            layoutCw?.visibility = View.VISIBLE
             continueWatchingAdapter.updateList(history)
         } else {
-            layoutCw.visibility = View.GONE
+            layoutCw?.visibility = View.GONE
         }
 
         val watchlist = wm.getWatchlist()

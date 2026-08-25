@@ -18,10 +18,15 @@ data class ApiResponse<T>(
 
 data class TabData(
     @SerializedName("tabId") val tabId: Int = 0,
-    @SerializedName("items") val items: List<TabItem>? = null,
-    @SerializedName("trendingTitle") val trendingTitle: String? = null
+    @SerializedName("items") val items: List<TabItem>? = null
 )
 
+/**
+ * Real API response item structure.
+ * type = SUBJECTS_MOVIE, BANNER, CUSTOM, FILTER, APPOINTMENT_LIST etc.
+ * subjects = list of Movie objects (the real field name from API)
+ * subject = single Movie (for BANNER type)
+ */
 data class TabItem(
     @SerializedName("type") val type: String = "",
     @SerializedName("title") val title: String = "",
@@ -49,6 +54,10 @@ data class SeasonInfoData(
 
 data class ResourceData(
     @SerializedName("list") val list: List<StreamResource>? = null
+)
+
+data class SubjectDetailData(
+    @SerializedName("subject") val subject: Movie? = null
 )
 
 interface ApiService {

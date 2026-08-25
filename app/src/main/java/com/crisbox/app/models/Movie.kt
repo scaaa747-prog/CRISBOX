@@ -3,21 +3,38 @@ package com.crisbox.app.models
 import com.google.gson.annotations.SerializedName
 import java.io.Serializable
 
+/**
+ * CoverImage is returned as an object from the API, not a plain string.
+ */
+data class CoverImage(
+    @SerializedName("url") val url: String = "",
+    @SerializedName("width") val width: Int = 0,
+    @SerializedName("height") val height: Int = 0,
+    @SerializedName("thumbnail") val thumbnail: String = ""
+) : Serializable
+
+data class PlayUrl(
+    @SerializedName("playUrl") val playUrl: String = "",
+    @SerializedName("urlType") val urlType: String = ""
+) : Serializable
+
 data class Movie(
     @SerializedName("subjectId")
-    val id: String,
+    val id: String = "",
 
     @SerializedName("title")
-    val title: String,
+    val title: String = "",
 
+    // cover is an OBJECT from the API, not a plain string
     @SerializedName("cover")
-    val posterUrl: String = "",
+    val cover: CoverImage? = null,
 
+    // horizontalCover for backdrops (also an object)
     @SerializedName("horizontalCover")
-    val backdropUrl: String = "",
+    val horizontalCover: CoverImage? = null,
 
     @SerializedName("genre")
-    val genre: String = "Movie",
+    val genre: String = "",
 
     @SerializedName("releaseDate")
     val releaseDate: String = "",
@@ -25,33 +42,78 @@ data class Movie(
     @SerializedName("year")
     val year: String = "",
 
-    @SerializedName("score")
-    val rating: String = "8.5",
+    // API returns "rate" or "imdbRate" or "imdbRatingValue"
+    @SerializedName("imdbRate")
+    val imdbRate: String = "",
+
+    @SerializedName("rate")
+    val rate: Double = 0.0,
+
+    @SerializedName("imdbRatingValue")
+    val imdbRatingValue: String = "",
 
     @SerializedName("description")
     val description: String = "",
 
     @SerializedName("subjectType")
-    val subjectType: Int = 1, // 1 = Movie, 2 = TV Series, 5 = Anime
+    val subjectType: Int = 1, // 1 = Movie, 2 = TV Series
 
-    @SerializedName("duration")
-    val duration: String = "",
+    @SerializedName("seconds")
+    val seconds: Long = 0,
 
+    @SerializedName("countryName")
+    val countryName: String = "",
+
+    @SerializedName("viewers")
+    val viewers: Int = 0,
+
+    @SerializedName("corner")
+    val corner: String = "",
+
+    @SerializedName("hasResource")
+    val hasResource: Boolean = true,
+
+    @SerializedName("detailUrl")
+    val detailUrl: String = "",
+
+    @SerializedName("playUrl")
+    val playUrlObj: PlayUrl? = null,
+
+    // mutable: filled when we fetch the actual CDN stream link
     var videoUrl: String = ""
 ) : Serializable {
 
     val isSeries: Boolean
         get() = subjectType == 2
 
+    /** Best poster URL from the cover object */
+    val posterUrl: String
+        get() = cover?.url ?: ""
+
+    /** Best backdrop/banner URL */
+    val backdropUrl: String
+        get() = horizontalCover?.url ?: cover?.url ?: ""
+
     val displayYear: String
         get() = when {
             year.isNotEmpty() -> year
             releaseDate.length >= 4 -> releaseDate.substring(0, 4)
-            else -> "2024"
+            else -> ""
         }
 
     val displayRating: String
-        get() = if (rating.isNotEmpty() && rating != "0" && rating != "0.0") "⭐ $rating" else "⭐ 8.5"
+        get() {
+            val r = imdbRatingValue.ifEmpty { imdbRate }
+            return if (r.isNotEmpty() && r != "0" && r != "0.0") "⭐ $r" else if (rate > 0) "⭐ ${"%.1f".format(rate)}" else "⭐ N/A"
+        }
+
+    val durationFormatted: String
+        get() {
+            if (seconds <= 0) return ""
+            val h = seconds / 3600
+            val m = (seconds % 3600) / 60
+            return if (h > 0) "${h}h ${m}m" else "${m}m"
+        }
 }
 
 data class SeasonData(
