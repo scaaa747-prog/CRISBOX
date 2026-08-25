@@ -3,7 +3,7 @@
 # Gradle start up script for POSIX-like systems
 
 APP_HOME="`pwd -P`"
-DEFAULT_JVM_OPTS='"-Xmx64m" "-Xms64m"'
+DEFAULT_JVM_OPTS=""
 
 # Execute gradle using Gradle wrapper jar
 CLASSPATH=$APP_HOME/gradle/wrapper/gradle-wrapper.jar
