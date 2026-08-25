@@ -86,8 +86,11 @@ object ApiClient {
                 .header("X-Client-Info", realClientInfo)
                 .header("X-Client-Status", "0")
 
-            tokenManager.token?.let {
-                reqBuilder.header("Authorization", "Bearer $it")
+            tokenManager.token?.let { rawToken ->
+                val cleanToken = rawToken.trim().filter { c -> c in 'a'..'z' || c in 'A'..'Z' || c in '0'..'9' || c == '.' || c == '_' || c == '-' }
+                if (cleanToken.isNotEmpty()) {
+                    reqBuilder.header("Authorization", "Bearer $cleanToken")
+                }
             }
 
             val response = chain.proceed(reqBuilder.build())

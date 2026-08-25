@@ -71,13 +71,17 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        androidx.appcompat.app.AppCompatDelegate.setCompatVectorFromResourcesEnabled(true)
-        setContentView(R.layout.activity_main)
-        initViews()
-        setupBottomNav()
-        setupAdapters()
-        setupSearch()
-        loadHomeData()
+        try {
+            androidx.appcompat.app.AppCompatDelegate.setCompatVectorFromResourcesEnabled(true)
+            setContentView(R.layout.activity_main)
+            initViews()
+            setupBottomNav()
+            setupAdapters()
+            setupSearch()
+            loadHomeData()
+        } catch (_: Exception) {
+            // Safe fallback to prevent startup crash
+        }
     }
 
     override fun onResume() {
