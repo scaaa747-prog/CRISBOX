@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">CRISBOX</string>
+    <string name="search_hint">Search movies, series, genres...</string>
+    <string name="trending_now">🔥 Trending Now</string>
+    <string name="action_movies">💥 Action &amp; Adventure</string>
+    <string name="sci_fi">🚀 Sci-Fi &amp; Fantasy</string>
+    <string name="watch_now">▶ Watch Now</string>
+    <string name="download">⬇ Download</string>
+    <string name="my_list">+ My List</string>
+</resources>
