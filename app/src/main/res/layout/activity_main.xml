@@ -30,12 +30,12 @@
 
         <ImageView
             android:id="@+id/btnTopSearch"
-            android:layout_width="38dp"
-            android:layout_height="38dp"
-            android:padding="8dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:padding="9dp"
             android:src="@drawable/ic_search"
             app:tint="@color/text_primary"
-            android:background="?attr/selectableItemBackgroundBorderless"
+            android:background="@drawable/bg_glass_pill"
             android:clickable="true"
             android:focusable="true"
             android:contentDescription="@string/nav_search" />
@@ -71,10 +71,12 @@
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/heroCard"
                         android:layout_width="match_parent"
-                        android:layout_height="250dp"
-                        android:layout_margin="16dp"
-                        app:cardCornerRadius="16dp"
-                        app:cardElevation="6dp"
+                        android:layout_height="260dp"
+                        android:layout_marginHorizontal="16dp"
+                        android:layout_marginTop="8dp"
+                        android:layout_marginBottom="12dp"
+                        app:cardCornerRadius="18dp"
+                        app:cardElevation="8dp"
                         app:strokeWidth="1dp"
                         app:strokeColor="@color/card_stroke"
                         app:cardBackgroundColor="@color/card_dark">
@@ -93,8 +95,24 @@
                             <View
                                 android:layout_width="match_parent"
                                 android:layout_height="match_parent"
-                                android:background="@drawable/bg_gradient_bottom" />
+                                android:background="@drawable/bg_hero_gradient" />
 
+                            <!-- Top Feature Pill -->
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_gravity="top|start"
+                                android:layout_margin="14dp"
+                                android:background="@drawable/bg_badge_featured"
+                                android:paddingHorizontal="10dp"
+                                android:paddingVertical="4dp"
+                                android:text="🔥 FEATURED"
+                                android:textColor="@color/white"
+                                android:textSize="10sp"
+                                android:textStyle="bold"
+                                android:letterSpacing="0.05" />
+
+                            <!-- Bottom Hero Info -->
                             <LinearLayout
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
@@ -108,7 +126,7 @@
                                     android:layout_height="wrap_content"
                                     android:text="Backrooms [Hindi]"
                                     android:textColor="@color/white"
-                                    android:textSize="20sp"
+                                    android:textSize="21sp"
                                     android:textStyle="bold"
                                     android:maxLines="2"
                                     android:ellipsize="end" />
@@ -117,7 +135,7 @@
                                     android:id="@+id/heroGenre"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="Sci-Fi • Thriller • Ultra HD"
+                                    android:text="Sci-Fi • Thriller • 4K HDR"
                                     android:textColor="@color/brand_accent"
                                     android:textSize="12sp"
                                     android:layout_marginTop="2dp" />
@@ -127,12 +145,12 @@
                                     android:layout_height="wrap_content"
                                     android:orientation="horizontal"
                                     android:gravity="center_vertical"
-                                    android:layout_marginTop="10dp">
+                                    android:layout_marginTop="12dp">
 
                                     <com.google.android.material.button.MaterialButton
                                         android:id="@+id/btnHeroPlay"
                                         android:layout_width="wrap_content"
-                                        android:layout_height="40dp"
+                                        android:layout_height="42dp"
                                         android:text="@string/play_now"
                                         android:textColor="@color/white"
                                         android:textSize="12sp"
@@ -140,13 +158,14 @@
                                         app:icon="@drawable/ic_play"
                                         app:iconTint="@color/white"
                                         app:iconSize="16dp"
-                                        app:backgroundTint="@color/brand_primary"
-                                        app:cornerRadius="20dp" />
+                                        android:background="@drawable/bg_button_primary"
+                                        app:backgroundTint="@null"
+                                        app:cornerRadius="21dp" />
 
                                     <com.google.android.material.button.MaterialButton
                                         android:id="@+id/btnHeroWatchlist"
                                         android:layout_width="wrap_content"
-                                        android:layout_height="40dp"
+                                        android:layout_height="42dp"
                                         android:layout_marginStart="10dp"
                                         android:text="@string/add_to_watchlist"
                                         android:textColor="@color/white"
@@ -154,10 +173,9 @@
                                         app:icon="@drawable/ic_bookmark"
                                         app:iconTint="@color/white"
                                         app:iconSize="16dp"
-                                        app:backgroundTint="@color/surface_container"
-                                        app:strokeColor="@color/card_stroke"
-                                        app:strokeWidth="1dp"
-                                        app:cornerRadius="20dp" />
+                                        android:background="@drawable/bg_button_secondary"
+                                        app:backgroundTint="@null"
+                                        app:cornerRadius="21dp" />
                                 </LinearLayout>
                             </LinearLayout>
                         </FrameLayout>
@@ -276,7 +294,7 @@
                 android:layout_height="wrap_content"
                 android:scrollbars="none"
                 android:paddingHorizontal="16dp"
-                android:paddingVertical="8dp">
+                android:paddingVertical="10dp">
 
                 <LinearLayout
                     android:id="@+id/genreChipsContainer"
@@ -306,9 +324,9 @@
             <!-- Search Input Box -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
+                android:layout_height="50dp"
                 android:layout_margin="16dp"
-                app:cardCornerRadius="24dp"
+                app:cardCornerRadius="25dp"
                 app:strokeWidth="1dp"
                 app:strokeColor="@color/card_stroke"
                 app:cardBackgroundColor="@color/card_dark">
@@ -318,7 +336,7 @@
                     android:layout_height="match_parent"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
-                    android:paddingHorizontal="14dp">
+                    android:paddingHorizontal="16dp">
 
                     <ImageView
                         android:layout_width="20dp"
@@ -343,8 +361,8 @@
 
                     <ImageView
                         android:id="@+id/btnClearSearch"
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
                         android:src="@drawable/ic_close"
                         app:tint="@color/text_secondary"
                         android:visibility="gone"
@@ -363,7 +381,7 @@
                 app:layoutManager="androidx.recyclerview.widget.GridLayoutManager"
                 app:spanCount="3" />
 
-            <!-- Empty Search Results Placeholder -->
+            <!-- Empty Search Placeholder -->
             <LinearLayout
                 android:id="@+id/layoutEmptySearch"
                 android:layout_width="match_parent"

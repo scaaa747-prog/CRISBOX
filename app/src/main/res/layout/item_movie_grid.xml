@@ -3,10 +3,10 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="210dp"
-    android:layout_margin="6dp"
-    app:cardCornerRadius="12dp"
-    app:cardElevation="3dp"
+    android:layout_height="218dp"
+    android:layout_margin="5dp"
+    app:cardCornerRadius="14dp"
+    app:cardElevation="4dp"
     app:strokeWidth="1dp"
     app:strokeColor="@color/card_stroke"
     app:cardBackgroundColor="@color/card_dark"
@@ -30,10 +30,10 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="top|end"
-            android:layout_margin="6dp"
-            android:background="@drawable/bg_pill"
-            android:paddingHorizontal="6dp"
-            android:paddingVertical="2dp"
+            android:layout_margin="8dp"
+            android:background="@drawable/bg_glass_pill"
+            android:paddingHorizontal="7dp"
+            android:paddingVertical="3dp"
             android:text="⭐ 8.9"
             android:textColor="@color/gold_star"
             android:textSize="10sp"
@@ -41,7 +41,7 @@
 
         <View
             android:layout_width="match_parent"
-            android:layout_height="64dp"
+            android:layout_height="72dp"
             android:layout_gravity="bottom"
             android:background="@drawable/bg_gradient_bottom" />
 
@@ -50,14 +50,14 @@
             android:layout_height="wrap_content"
             android:layout_gravity="bottom"
             android:orientation="vertical"
-            android:padding="8dp">
+            android:padding="10dp">
 
             <TextView
                 android:id="@+id/tvGridTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:textColor="@color/white"
-                android:textSize="12sp"
+                android:textSize="13sp"
                 android:textStyle="bold"
                 android:maxLines="1"
                 android:ellipsize="end" />
@@ -67,7 +67,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:textColor="@color/text_secondary"
-                android:textSize="10sp"
+                android:textSize="11sp"
+                android:layout_marginTop="2dp"
                 android:maxLines="1"
                 android:ellipsize="end" />
         </LinearLayout>
