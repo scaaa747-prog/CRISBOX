@@ -198,68 +198,72 @@ class PlayerActivity : AppCompatActivity() {
 
     @OptIn(UnstableApi::class)
     private fun initializePlayer(url: String) {
-        // Use real device User-Agent for CDN requests too — consistent fingerprint across API + CDN
-        val realUserAgent = DeviceInfo.buildUserAgent(this)
-        val okHttpClient = ApiClient.getOkHttpClient(this).newBuilder()
-            .addInterceptor { chain ->
-                val req = chain.request().newBuilder()
-                    .header("User-Agent", realUserAgent)
-                    .build()
-                chain.proceed(req)
-            }.build()
+        try {
+            // Use real device User-Agent for CDN requests too — consistent fingerprint across API + CDN
+            val realUserAgent = DeviceInfo.buildUserAgent(this)
+            val okHttpClient = ApiClient.getOkHttpClient(this).newBuilder()
+                .addInterceptor { chain ->
+                    val req = chain.request().newBuilder()
+                        .header("User-Agent", realUserAgent)
+                        .build()
+                    chain.proceed(req)
+                }.build()
 
-        val dataSourceFactory = OkHttpDataSource.Factory(okHttpClient)
-            .setUserAgent(realUserAgent)
+            val dataSourceFactory = OkHttpDataSource.Factory(okHttpClient)
+                .setUserAgent(realUserAgent)
 
-        val mediaSourceFactory = DefaultMediaSourceFactory(dataSourceFactory)
+            val mediaSourceFactory = DefaultMediaSourceFactory(dataSourceFactory)
 
-        player = ExoPlayer.Builder(this)
-            .setMediaSourceFactory(mediaSourceFactory)
-            .build().apply {
-                playerView.player = this
-                val mediaItem = MediaItem.fromUri(url)
-                setMediaItem(mediaItem)
+            player = ExoPlayer.Builder(this)
+                .setMediaSourceFactory(mediaSourceFactory)
+                .build().apply {
+                    playerView.player = this
+                    val mediaItem = MediaItem.fromUri(url)
+                    setMediaItem(mediaItem)
 
-                // Resume saved progress
-                if (subjectId.isNotEmpty()) {
-                    val saved = WatchlistManager.getInstance(this@PlayerActivity).getProgress(subjectId)
-                    if (saved != null && saved.lastPositionMs > 5000 && saved.lastPositionMs < (saved.durationMs - 10000)) {
-                        seekTo(saved.lastPositionMs)
-                    }
-                }
-
-                prepare()
-                playWhenReady = true
-
-                addListener(object : Player.Listener {
-                    override fun onPlaybackStateChanged(state: Int) {
-                        when (state) {
-                            Player.STATE_BUFFERING -> progressBar.visibility = View.VISIBLE
-                            Player.STATE_READY -> {
-                                progressBar.visibility = View.GONE
-                                btnPlayPause.setImageResource(R.drawable.ic_pause)
-                            }
-                            Player.STATE_ENDED -> {
-                                progressBar.visibility = View.GONE
-                                btnPlayPause.setImageResource(R.drawable.ic_play)
-                                showControls()
-                            }
-                            Player.STATE_IDLE -> progressBar.visibility = View.GONE
+                    // Resume saved progress
+                    if (subjectId.isNotEmpty()) {
+                        val saved = WatchlistManager.getInstance(this@PlayerActivity).getProgress(subjectId)
+                        if (saved != null && saved.lastPositionMs > 5000 && saved.lastPositionMs < (saved.durationMs - 10000)) {
+                            seekTo(saved.lastPositionMs)
                         }
                     }
 
-                    override fun onIsPlayingChanged(isPlaying: Boolean) {
-                        btnPlayPause.setImageResource(if (isPlaying) R.drawable.ic_pause else R.drawable.ic_play)
-                    }
+                    prepare()
+                    playWhenReady = true
 
-                    override fun onPlayerError(error: PlaybackException) {
-                        progressBar.visibility = View.GONE
-                    }
-                })
-            }
+                    addListener(object : Player.Listener {
+                        override fun onPlaybackStateChanged(state: Int) {
+                            when (state) {
+                                Player.STATE_BUFFERING -> progressBar.visibility = View.VISIBLE
+                                Player.STATE_READY -> {
+                                    progressBar.visibility = View.GONE
+                                    btnPlayPause.setImageResource(R.drawable.ic_pause)
+                                }
+                                Player.STATE_ENDED -> {
+                                    progressBar.visibility = View.GONE
+                                    btnPlayPause.setImageResource(R.drawable.ic_play)
+                                    showControls()
+                                }
+                                Player.STATE_IDLE -> progressBar.visibility = View.GONE
+                            }
+                        }
 
-        handler.post(updateProgressRunnable)
-        resetHideControlsTimer()
+                        override fun onIsPlayingChanged(isPlaying: Boolean) {
+                            btnPlayPause.setImageResource(if (isPlaying) R.drawable.ic_pause else R.drawable.ic_play)
+                        }
+
+                        override fun onPlayerError(error: PlaybackException) {
+                            progressBar.visibility = View.GONE
+                        }
+                    })
+                }
+
+            handler.post(updateProgressRunnable)
+            resetHideControlsTimer()
+        } catch (_: Exception) {
+            progressBar.visibility = View.GONE
+        }
     }
 
     private fun showControls() {
