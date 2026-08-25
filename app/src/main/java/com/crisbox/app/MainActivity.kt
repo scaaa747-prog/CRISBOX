@@ -63,8 +63,15 @@ class MainActivity : AppCompatActivity() {
     // Keeps real API rails indexed by title from the API
     private val apiRails = mutableMapOf<String, List<Movie>>()
 
+    companion object {
+        init {
+            androidx.appcompat.app.AppCompatDelegate.setCompatVectorFromResourcesEnabled(true)
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        androidx.appcompat.app.AppCompatDelegate.setCompatVectorFromResourcesEnabled(true)
         setContentView(R.layout.activity_main)
         initViews()
         setupBottomNav()

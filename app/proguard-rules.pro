@@ -1,11 +1,13 @@
 # Keep Retrofit and OkHttp
 -dontwarn okio.**
 -dontwarn javax.annotation.**
--keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod,SourceFile,LineNumberTable
 
-# Keep Gson Models
+# Keep Gson Models & Serialization
 -keep class com.crisbox.app.models.** { *; }
 -keep class com.crisbox.app.api.** { *; }
+-keep class com.crisbox.app.adapters.** { *; }
+-keep class com.crisbox.app.data.** { *; }
 -keepclassmembers class * {
     @com.google.gson.annotations.SerializedName <fields>;
 }
@@ -25,3 +27,7 @@
 # Material & AndroidX
 -keep class com.google.android.material.** { *; }
 -dontwarn com.google.android.material.**
+-keep class androidx.appcompat.** { *; }
+-dontwarn androidx.appcompat.**
+-keep class androidx.core.** { *; }
+-dontwarn androidx.core.**

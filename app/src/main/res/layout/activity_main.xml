@@ -34,7 +34,7 @@
             android:layout_width="38dp"
             android:layout_height="38dp"
             android:padding="8dp"
-            android:src="@drawable/ic_search"
+            app:srcCompat="@drawable/ic_search"
             app:tint="@color/text_primary"
             android:background="@drawable/bg_glass_pill"
             android:clickable="true"
@@ -483,7 +483,7 @@
                     android:layout_height="20dp"
                     android:layout_gravity="center_vertical|start"
                     android:layout_marginStart="32dp"
-                    android:src="@drawable/ic_search"
+                    app:srcCompat="@drawable/ic_search"
                     app:tint="@color/text_muted"
                     android:contentDescription="Search" />
 
@@ -493,7 +493,7 @@
                     android:layout_height="20dp"
                     android:layout_gravity="center_vertical|end"
                     android:layout_marginEnd="32dp"
-                    android:src="@drawable/ic_close"
+                    app:srcCompat="@drawable/ic_close"
                     app:tint="@color/text_secondary"
                     android:visibility="gone"
                     android:clickable="true"
@@ -527,7 +527,7 @@
                 <ImageView
                     android:layout_width="64dp"
                     android:layout_height="64dp"
-                    android:src="@drawable/ic_search"
+                    app:srcCompat="@drawable/ic_search"
                     app:tint="@color/text_muted"
                     android:alpha="0.5"
                     android:contentDescription="No results" />
@@ -593,7 +593,7 @@
                 <ImageView
                     android:layout_width="72dp"
                     android:layout_height="72dp"
-                    android:src="@drawable/ic_bookmark"
+                    app:srcCompat="@drawable/ic_bookmark"
                     app:tint="@color/text_muted"
                     android:alpha="0.4"
                     android:contentDescription="Empty watchlist" />
