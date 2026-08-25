@@ -3,7 +3,6 @@ package com.crisbox.app.api
 import android.content.Context
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
-import okhttp3.Request
 import okhttp3.RequestBody
 import okhttp3.Response
 import okio.Buffer
@@ -19,6 +18,10 @@ object ApiClient {
     private var apiService: ApiService? = null
     private var okHttpClient: OkHttpClient? = null
 
+    // Cached per-session device info (built once from real phone data)
+    private var cachedClientInfo: String? = null
+    private var cachedUserAgent: String? = null
+
     fun getOkHttpClient(context: Context): OkHttpClient {
         return okHttpClient ?: synchronized(this) {
             okHttpClient ?: buildOkHttpClient(context).also { okHttpClient = it }
@@ -28,6 +31,18 @@ object ApiClient {
     fun getService(context: Context): ApiService {
         return apiService ?: synchronized(this) {
             apiService ?: buildService(context).also { apiService = it }
+        }
+    }
+
+    private fun getClientInfo(context: Context): String {
+        return cachedClientInfo ?: DeviceInfo.buildClientInfoJson(context).also {
+            cachedClientInfo = it
+        }
+    }
+
+    private fun getUserAgent(context: Context): String {
+        return cachedUserAgent ?: DeviceInfo.buildUserAgent(context).also {
+            cachedUserAgent = it
         }
     }
 
@@ -57,14 +72,18 @@ object ApiClient {
                 ts = ts
             )
 
+            // Use real device User-Agent and real device Client-Info
+            val realUserAgent = getUserAgent(context)
+            val realClientInfo = getClientInfo(context)
+
             val reqBuilder = originalReq.newBuilder()
-                .header("User-Agent", CryptoUtils.ANDROID_USER_AGENT)
+                .header("User-Agent", realUserAgent)
                 .header("Accept", accept)
                 .header("Content-Type", contentType)
                 .header("Connection", "keep-alive")
                 .header("X-Client-Token", xClientToken)
                 .header("x-tr-signature", xTrSignature)
-                .header("X-Client-Info", CryptoUtils.CLIENT_INFO_JSON)
+                .header("X-Client-Info", realClientInfo)
                 .header("X-Client-Status", "0")
 
             tokenManager.token?.let {
@@ -84,7 +103,7 @@ object ApiClient {
 
         return OkHttpClient.Builder()
             .connectTimeout(15, TimeUnit.SECONDS)
-            .readTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(20, TimeUnit.SECONDS)
             .writeTimeout(15, TimeUnit.SECONDS)
             .addInterceptor(signingInterceptor)
             .build()

@@ -23,6 +23,7 @@ import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import com.crisbox.app.api.ApiClient
 import com.crisbox.app.api.CryptoUtils
+import com.crisbox.app.api.DeviceInfo
 import com.crisbox.app.data.WatchlistManager
 import com.crisbox.app.models.WatchProgress
 import java.util.Locale
@@ -197,16 +198,18 @@ class PlayerActivity : AppCompatActivity() {
 
     @OptIn(UnstableApi::class)
     private fun initializePlayer(url: String) {
+        // Use real device User-Agent for CDN requests too — consistent fingerprint across API + CDN
+        val realUserAgent = DeviceInfo.buildUserAgent(this)
         val okHttpClient = ApiClient.getOkHttpClient(this).newBuilder()
             .addInterceptor { chain ->
                 val req = chain.request().newBuilder()
-                    .header("User-Agent", CryptoUtils.ANDROID_USER_AGENT)
+                    .header("User-Agent", realUserAgent)
                     .build()
                 chain.proceed(req)
             }.build()
 
         val dataSourceFactory = OkHttpDataSource.Factory(okHttpClient)
-            .setUserAgent(CryptoUtils.ANDROID_USER_AGENT)
+            .setUserAgent(realUserAgent)
 
         val mediaSourceFactory = DefaultMediaSourceFactory(dataSourceFactory)
 
