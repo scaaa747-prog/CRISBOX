@@ -31,6 +31,15 @@ class DetailActivity : AppCompatActivity() {
     private lateinit var rvSeasons: RecyclerView
     private lateinit var rvEpisodes: RecyclerView
 
+    private lateinit var tvTitle: TextView
+    private lateinit var tvRating: TextView
+    private lateinit var tvYear: TextView
+    private lateinit var tvDuration: TextView
+    private lateinit var tvTypeBadge: TextView
+    private lateinit var tvGenre: TextView
+    private lateinit var tvOverview: TextView
+    private lateinit var ivBackdrop: ImageView
+
     private var currentSeason: Int = 0
     private var availableSeasons: List<SeasonData> = emptyList()
 
@@ -46,17 +55,20 @@ class DetailActivity : AppCompatActivity() {
 
         initViews()
         loadSubjectDetails()
-        loadSeasonInfo()
+        if (movie.isSeries) {
+            loadSeasonInfo()
+        }
     }
 
     private fun initViews() {
-        val ivBackdrop = findViewById<ImageView>(R.id.detailBackdrop)
-        val tvTitle = findViewById<TextView>(R.id.detailTitle)
-        val tvRating = findViewById<TextView>(R.id.detailRating)
-        val tvYear = findViewById<TextView>(R.id.detailYear)
-        val tvTypeBadge = findViewById<TextView>(R.id.detailTypeBadge)
-        val tvGenre = findViewById<TextView>(R.id.detailGenre)
-        val tvOverview = findViewById<TextView>(R.id.detailOverview)
+        ivBackdrop = findViewById(R.id.detailBackdrop)
+        tvTitle = findViewById(R.id.detailTitle)
+        tvRating = findViewById(R.id.detailRating)
+        tvYear = findViewById(R.id.detailYear)
+        tvDuration = findViewById(R.id.detailDuration)
+        tvTypeBadge = findViewById(R.id.detailTypeBadge)
+        tvGenre = findViewById(R.id.detailGenre)
+        tvOverview = findViewById(R.id.detailOverview)
         val btnPlay = findViewById<MaterialButton>(R.id.btnPlayMovie)
         val btnBack = findViewById<ImageView>(R.id.btnBack)
         val btnShare = findViewById<ImageView>(R.id.btnShare)
@@ -69,9 +81,12 @@ class DetailActivity : AppCompatActivity() {
         tvTitle.text = movie.title
         tvRating.text = movie.displayRating
         tvYear.text = movie.displayYear
-        tvTypeBadge.text = if (movie.isSeries) "SERIES" else "MOVIE"
-        tvGenre.text = movie.genre
-        tvOverview.text = movie.description.ifEmpty { "Experience this blockbuster on CRISBOX in Ultra HD with crystal clear surround audio." }
+        tvTypeBadge.text = if (movie.isSeries) "SERIES" else "4K UHD"
+        tvGenre.text = if (movie.genre.isNotEmpty()) movie.genre else "Action • Drama"
+        tvDuration.text = movie.durationFormatted.ifEmpty { if (movie.isSeries) "Multi-Episode" else "HD Stream" }
+        
+        // Initial overview: Show movie description if available, otherwise show loading state
+        tvOverview.text = if (movie.description.isNotEmpty()) movie.description else "Fetching complete storyline and details from database..."
 
         val banner = movie.backdropUrl.ifEmpty { movie.posterUrl }
         if (banner.isNotEmpty()) {
@@ -87,15 +102,17 @@ class DetailActivity : AppCompatActivity() {
         btnBack.setOnClickListener { finish() }
 
         btnBookmark.setOnClickListener {
-            WatchlistManager.getInstance(this).toggleWatchlist(movie)
+            val added = WatchlistManager.getInstance(this).toggleWatchlist(movie)
             updateBookmarkIcon()
+            val msg = if (added) "Added to your Watchlist" else "Removed from Watchlist"
+            Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
         }
 
         btnShare.setOnClickListener {
             val shareIntent = Intent(Intent.ACTION_SEND).apply {
                 type = "text/plain"
                 putExtra(Intent.EXTRA_SUBJECT, movie.title)
-                putExtra(Intent.EXTRA_TEXT, "Watch ${movie.title} on CRISBOX!")
+                putExtra(Intent.EXTRA_TEXT, "Watch ${movie.title} on CRISBOX!\nDownload now: https://github.com/scaaa747-prog/CRISBOX")
             }
             startActivity(Intent.createChooser(shareIntent, "Share with"))
         }
@@ -119,8 +136,34 @@ class DetailActivity : AppCompatActivity() {
                     val detail = resp.body()?.data
                     if (detail != null) {
                         withContext(Dispatchers.Main) {
+                            if (isFinishing || isDestroyed) return@withContext
+                            
+                            // Update with rich real details
                             if (detail.description.isNotEmpty()) {
-                                findViewById<TextView>(R.id.detailOverview).text = detail.description
+                                tvOverview.text = detail.description
+                                movie.description = detail.description
+                            }
+                            if (detail.genre.isNotEmpty()) {
+                                tvGenre.text = detail.genre
+                            }
+                            if (detail.durationFormatted.isNotEmpty()) {
+                                tvDuration.text = detail.durationFormatted
+                            }
+                            if (detail.displayRating.isNotEmpty()) {
+                                tvRating.text = detail.displayRating
+                            }
+                            if (detail.displayYear.isNotEmpty()) {
+                                tvYear.text = detail.displayYear
+                            }
+
+                            // Load high-res backdrop if available
+                            val bestBackdrop = detail.backdropUrl.ifEmpty { detail.posterUrl }
+                            if (bestBackdrop.isNotEmpty()) {
+                                Glide.with(this@DetailActivity)
+                                    .load(bestBackdrop)
+                                    .transition(DrawableTransitionOptions.withCrossFade())
+                                    .centerCrop()
+                                    .into(ivBackdrop)
                             }
                         }
                     }
@@ -140,6 +183,7 @@ class DetailActivity : AppCompatActivity() {
                     if (seasons.isNotEmpty()) {
                         availableSeasons = seasons
                         withContext(Dispatchers.Main) {
+                            if (isFinishing || isDestroyed) return@withContext
                             layoutEpisodesSection.visibility = View.VISIBLE
                             setupSeasonsRecycler(seasons)
                         }
@@ -170,7 +214,7 @@ class DetailActivity : AppCompatActivity() {
     }
 
     private fun playStream(season: Int, episode: Int) {
-        Toast.makeText(this, "Fetching stream...", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, "Connecting to Ultra HD Stream...", Toast.LENGTH_SHORT).show()
         lifecycleScope.launch(Dispatchers.IO) {
             var streamUrl = movie.videoUrl
             try {
@@ -178,7 +222,8 @@ class DetailActivity : AppCompatActivity() {
                 val resp = service.getResource(subjectId = movie.id, se = season, ep = episode)
                 if (resp.isSuccessful) {
                     val list = resp.body()?.data?.list ?: emptyList()
-                    val best = list.firstOrNull { it.resourceLink.isNotEmpty() }
+                    // Sort to pick the highest resolution available (1080p / 2160p)
+                    val best = list.sortedByDescending { it.resolution }.firstOrNull { it.resourceLink.isNotEmpty() }
                     if (best != null) {
                         streamUrl = best.resourceLink
                     }
@@ -190,6 +235,7 @@ class DetailActivity : AppCompatActivity() {
             }
 
             withContext(Dispatchers.Main) {
+                if (isFinishing || isDestroyed) return@withContext
                 val intent = Intent(this@DetailActivity, PlayerActivity::class.java).apply {
                     putExtra("EXTRA_VIDEO_URL", streamUrl)
                     putExtra("EXTRA_TITLE", movie.title)

@@ -3,6 +3,7 @@ package com.crisbox.app.api
 import android.content.Context
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
+import okhttp3.Request
 import okhttp3.RequestBody
 import okhttp3.Response
 import okio.Buffer
@@ -18,7 +19,7 @@ object ApiClient {
     private var apiService: ApiService? = null
     private var okHttpClient: OkHttpClient? = null
 
-    // Cached per-session device info (built once from real phone data)
+    // Cached per-session device info
     private var cachedClientInfo: String? = null
     private var cachedUserAgent: String? = null
 
@@ -72,7 +73,6 @@ object ApiClient {
                 ts = ts
             )
 
-            // Use real device User-Agent and real device Client-Info
             val realUserAgent = getUserAgent(context)
             val realClientInfo = getClientInfo(context)
 
@@ -95,7 +95,7 @@ object ApiClient {
 
             val response = chain.proceed(reqBuilder.build())
 
-            // Auto-extract JWT token from x-user response header
+            // Auto-extract and save JWT token from x-user response header
             val xUserHeader = response.header("x-user")
             if (!xUserHeader.isNullOrEmpty()) {
                 tokenManager.parseAndSaveTokenFromHeader(xUserHeader)

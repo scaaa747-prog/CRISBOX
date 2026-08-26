@@ -15,12 +15,12 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingBottom="40dp">
+            android:paddingBottom="50dp">
 
             <!-- Backdrop Hero Banner -->
             <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="320dp">
+                android:layout_height="340dp">
 
                 <ImageView
                     android:id="@+id/detailBackdrop"
@@ -29,34 +29,35 @@
                     android:scaleType="centerCrop"
                     android:contentDescription="@string/app_name" />
 
+                <!-- Multi-stop Gradient Overlays -->
                 <View
                     android:layout_width="match_parent"
-                    android:layout_height="100dp"
+                    android:layout_height="120dp"
                     android:layout_gravity="top"
                     android:background="@drawable/bg_gradient_top" />
 
                 <View
                     android:layout_width="match_parent"
-                    android:layout_height="140dp"
+                    android:layout_height="180dp"
                     android:layout_gravity="bottom"
                     android:background="@drawable/bg_gradient_bottom" />
 
-                <!-- Top Bar with Back and Bookmark buttons -->
+                <!-- Top Floating Navigation Bar -->
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="56dp"
+                    android:layout_height="60dp"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
                     android:paddingHorizontal="16dp">
 
                     <ImageView
                         android:id="@+id/btnBack"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:padding="8dp"
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
+                        android:padding="10dp"
                         app:srcCompat="@drawable/ic_arrow_back"
                         app:tint="@color/white"
-                        android:background="@drawable/bg_pill"
+                        android:background="@drawable/bg_glass_pill"
                         android:clickable="true"
                         android:focusable="true"
                         android:contentDescription="@string/nav_home" />
@@ -68,25 +69,25 @@
 
                     <ImageView
                         android:id="@+id/btnBookmark"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:padding="8dp"
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
+                        android:padding="10dp"
                         app:srcCompat="@drawable/ic_bookmark"
                         app:tint="@color/white"
-                        android:background="@drawable/bg_pill"
+                        android:background="@drawable/bg_glass_pill"
                         android:clickable="true"
                         android:focusable="true"
                         android:contentDescription="@string/add_to_watchlist" />
 
                     <ImageView
                         android:id="@+id/btnShare"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
                         android:layout_marginStart="10dp"
-                        android:padding="8dp"
+                        android:padding="10dp"
                         app:srcCompat="@drawable/ic_share"
                         app:tint="@color/white"
-                        android:background="@drawable/bg_pill"
+                        android:background="@drawable/bg_glass_pill"
                         android:clickable="true"
                         android:focusable="true"
                         android:contentDescription="@string/app_name" />
@@ -99,25 +100,28 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:paddingHorizontal="20dp"
-                android:layout_marginTop="-20dp">
+                android:layout_marginTop="-24dp">
 
+                <!-- Title -->
                 <TextView
                     android:id="@+id/detailTitle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Movie Title"
                     android:textColor="@color/white"
-                    android:textSize="24sp"
-                    android:textStyle="bold" />
+                    android:textSize="26sp"
+                    android:textStyle="bold"
+                    android:lineSpacingMultiplier="1.1" />
 
-                <!-- Badges / Metadata row -->
+                <!-- Badges & Quality row -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
-                    android:layout_marginTop="8dp">
+                    android:layout_marginTop="10dp">
 
+                    <!-- Rating Pill -->
                     <TextView
                         android:id="@+id/detailRating"
                         android:layout_width="wrap_content"
@@ -126,92 +130,92 @@
                         android:textColor="@color/gold_star"
                         android:textSize="12sp"
                         android:textStyle="bold"
-                        android:background="@drawable/bg_pill"
-                        android:paddingHorizontal="8dp"
-                        android:paddingVertical="3dp" />
+                        android:background="@drawable/bg_rating_badge"
+                        android:paddingHorizontal="9dp"
+                        android:paddingVertical="4dp" />
 
+                    <!-- Year -->
                     <TextView
                         android:id="@+id/detailYear"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
+                        android:layout_marginStart="10dp"
                         android:text="2024"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="13sp" />
+                        android:textColor="@color/text_primary"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
 
+                    <!-- Type Badge -->
                     <TextView
                         android:id="@+id/detailTypeBadge"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:text="MOVIE"
-                        android:textColor="@color/badge_hd"
-                        android:textSize="11sp"
+                        android:layout_marginStart="10dp"
+                        android:text="4K UHD"
+                        android:textColor="@color/brand_accent"
+                        android:textSize="10.5sp"
                         android:textStyle="bold"
+                        android:letterSpacing="0.08"
                         android:background="@drawable/bg_pill"
-                        android:paddingHorizontal="6dp"
-                        android:paddingVertical="2dp" />
+                        android:paddingHorizontal="8dp"
+                        android:paddingVertical="3dp" />
 
+                    <!-- Duration / Quality -->
                     <TextView
-                        android:id="@+id/detailQualityBadge"
+                        android:id="@+id/detailDuration"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:text="4K HDR"
-                        android:textColor="@color/brand_accent"
-                        android:textSize="11sp"
-                        android:textStyle="bold"
-                        android:background="@drawable/bg_pill"
-                        android:paddingHorizontal="6dp"
-                        android:paddingVertical="2dp" />
+                        android:layout_marginStart="10dp"
+                        android:text="2h 15m"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="12sp" />
                 </LinearLayout>
 
+                <!-- Genres -->
                 <TextView
                     android:id="@+id/detailGenre"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Action • Sci-Fi • Adventure"
+                    android:text="Action • Sci-Fi • Blockbuster"
                     android:textColor="@color/text_muted"
-                    android:textSize="12sp"
-                    android:layout_marginTop="6dp" />
+                    android:textSize="13sp"
+                    android:layout_marginTop="8dp" />
 
-                <!-- Action Button: Play -->
+                <!-- Action Button: Play Now -->
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnPlayMovie"
                     android:layout_width="match_parent"
                     android:layout_height="52dp"
-                    android:layout_marginTop="16dp"
-                    android:text="@string/play_now"
+                    android:layout_marginTop="18dp"
+                    android:text="▶  Watch Now"
                     android:textColor="@color/white"
                     android:textSize="15sp"
                     android:textStyle="bold"
-                    app:icon="@drawable/ic_play"
-                    app:iconTint="@color/white"
-                    app:iconSize="20dp"
                     app:backgroundTint="@color/brand_primary"
-                    app:cornerRadius="12dp" />
+                    app:cornerRadius="14dp"
+                    app:elevation="4dp" />
 
                 <!-- Storyline Section -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/storyline"
+                    android:text="Storyline"
                     android:textColor="@color/white"
-                    android:textSize="16sp"
+                    android:textSize="17sp"
                     android:textStyle="bold"
-                    android:layout_marginTop="20dp" />
+                    android:layout_marginTop="24dp" />
 
                 <TextView
                     android:id="@+id/detailOverview"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Movie synopsis and storyline will appear here."
+                    android:text="Loading storyline details..."
                     android:textColor="@color/text_secondary"
-                    android:textSize="13sp"
-                    android:lineSpacingMultiplier="1.3"
-                    android:layout_marginTop="6dp" />
+                    android:textSize="13.5sp"
+                    android:lineSpacingMultiplier="1.35"
+                    android:layout_marginTop="8dp" />
 
-                <!-- Seasons & Episodes Section (Dynamic for Series) -->
+                <!-- Seasons & Episodes Section (For Series) -->
                 <LinearLayout
                     android:id="@+id/layoutEpisodesSection"
                     android:layout_width="match_parent"
@@ -223,9 +227,9 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/episodes"
+                        android:text="Episodes"
                         android:textColor="@color/white"
-                        android:textSize="16sp"
+                        android:textSize="17sp"
                         android:textStyle="bold"
                         android:layout_marginBottom="12dp" />
 

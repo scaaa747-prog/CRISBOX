@@ -239,27 +239,31 @@ class MainActivity : AppCompatActivity() {
 
                     if (rails.isNotEmpty()) {
                         withContext(Dispatchers.Main) {
+                            if (isFinishing || isDestroyed) return@withContext
+
                             // Hero = first movie from first trending rail
                             val heroMovie = rails.firstOrNull()?.second?.firstOrNull()
                             if (heroMovie != null) bindHero(heroMovie)
 
-                            // Assign rails to adapters by index (whatever order API returns)
-                            val rail0 = rails.getOrNull(0)?.second ?: SampleData.trendingMovies
-                            val rail1 = rails.getOrNull(1)?.second ?: SampleData.actionMovies
-                            val rail2 = rails.getOrNull(2)?.second ?: SampleData.sciFiMovies
-                            val rail3 = rails.getOrNull(3)?.second ?: SampleData.trendingMovies
+                            // Assign rails to adapters by index from real API
+                            val rail0 = rails.getOrNull(0)?.second ?: emptyList()
+                            val rail1 = rails.getOrNull(1)?.second ?: emptyList()
+                            val rail2 = rails.getOrNull(2)?.second ?: emptyList()
+                            val rail3 = rails.getOrNull(3)?.second ?: emptyList()
 
-                            trendingAdapter.updateList(rail0)
-                            actionAdapter.updateList(rail1)
-                            sciFiAdapter.updateList(rail2)
-                            try { bollywoodAdapter.updateList(rail3) } catch (_: Exception) {}
+                            if (rail0.isNotEmpty()) trendingAdapter.updateList(rail0)
+                            if (rail1.isNotEmpty()) actionAdapter.updateList(rail1)
+                            if (rail2.isNotEmpty()) sciFiAdapter.updateList(rail2)
+                            if (rail3.isNotEmpty()) {
+                                try { bollywoodAdapter.updateList(rail3) } catch (_: Exception) {}
+                            }
 
                             // Update section titles to match API
                             try {
                                 findViewById<TextView>(R.id.tvTrendingTitle)?.text = rails.getOrNull(0)?.first ?: "🔥 Trending Now"
-                                findViewById<TextView>(R.id.tvActionTitle)?.text = rails.getOrNull(1)?.first ?: "Indian Drama"
-                                findViewById<TextView>(R.id.tvSciFiTitle)?.text = rails.getOrNull(2)?.first ?: "Hot Short TV"
-                                findViewById<TextView>(R.id.tvBollywoodTitle)?.text = rails.getOrNull(3)?.first ?: "Bollywood"
+                                findViewById<TextView>(R.id.tvActionTitle)?.text = rails.getOrNull(1)?.first ?: "🎭 Indian Drama"
+                                findViewById<TextView>(R.id.tvSciFiTitle)?.text = rails.getOrNull(2)?.first ?: "⚡ Hot Short TV"
+                                findViewById<TextView>(R.id.tvBollywoodTitle)?.text = rails.getOrNull(3)?.first ?: "🎬 Bollywood Blockbusters"
                             } catch (_: Exception) {}
                         }
                     }

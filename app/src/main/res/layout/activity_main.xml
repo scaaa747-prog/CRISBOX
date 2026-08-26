@@ -10,30 +10,50 @@
     <LinearLayout
         android:id="@+id/topBar"
         android:layout_width="match_parent"
-        android:layout_height="56dp"
+        android:layout_height="60dp"
         android:orientation="horizontal"
         android:paddingHorizontal="20dp"
         android:gravity="center_vertical"
         android:background="@color/background_dark"
         app:layout_constraintTop_toTopOf="parent">
 
-        <TextView
-            android:id="@+id/tvAppTitle"
+        <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="CRISBOX"
-            android:textColor="@color/brand_primary"
-            android:textSize="24sp"
-            android:textStyle="bold"
-            android:letterSpacing="0.1"
-            android:fontFamily="sans-serif-black" />
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <TextView
+                android:id="@+id/tvAppTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="CRISBOX"
+                android:textColor="@color/brand_primary"
+                android:textSize="22sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.12"
+                android:fontFamily="sans-serif-black" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="PRO"
+                android:textColor="@color/brand_accent"
+                android:textSize="9sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.1"
+                android:paddingHorizontal="6dp"
+                android:paddingVertical="2dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_pill" />
+        </LinearLayout>
 
         <ImageView
             android:id="@+id/btnTopSearch"
-            android:layout_width="38dp"
-            android:layout_height="38dp"
-            android:padding="8dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:padding="9dp"
             app:srcCompat="@drawable/ic_search"
             app:tint="@color/text_primary"
             android:background="@drawable/bg_glass_pill"
@@ -42,7 +62,7 @@
             android:contentDescription="@string/nav_search" />
     </LinearLayout>
 
-    <!-- Main Content -->
+    <!-- Main Content Container -->
     <FrameLayout
         android:id="@+id/contentContainer"
         android:layout_width="match_parent"
@@ -66,19 +86,20 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:paddingBottom="24dp">
+                    android:paddingBottom="32dp">
 
                     <!-- Hero Featured Banner -->
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/heroCard"
                         android:layout_width="match_parent"
-                        android:layout_height="300dp"
+                        android:layout_height="320dp"
                         android:layout_marginHorizontal="16dp"
-                        android:layout_marginTop="8dp"
-                        android:layout_marginBottom="16dp"
-                        app:cardCornerRadius="20dp"
-                        app:cardElevation="12dp"
-                        app:strokeWidth="0dp"
+                        android:layout_marginTop="6dp"
+                        android:layout_marginBottom="20dp"
+                        app:cardCornerRadius="22dp"
+                        app:cardElevation="10dp"
+                        app:strokeWidth="1dp"
+                        app:strokeColor="@color/card_stroke"
                         app:cardBackgroundColor="@color/card_dark">
 
                         <FrameLayout
@@ -92,13 +113,20 @@
                                 android:scaleType="centerCrop"
                                 android:contentDescription="@string/app_name" />
 
-                            <!-- Dark gradient overlay -->
+                            <!-- Gradient overlays for smooth blend -->
                             <View
                                 android:layout_width="match_parent"
-                                android:layout_height="match_parent"
+                                android:layout_height="120dp"
+                                android:layout_gravity="top"
+                                android:background="@drawable/bg_gradient_top" />
+
+                            <View
+                                android:layout_width="match_parent"
+                                android:layout_height="200dp"
+                                android:layout_gravity="bottom"
                                 android:background="@drawable/bg_hero_gradient" />
 
-                            <!-- Top labels row -->
+                            <!-- Top floating badge row -->
                             <LinearLayout
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
@@ -106,7 +134,6 @@
                                 android:padding="16dp"
                                 android:gravity="center_vertical">
 
-                                <!-- FEATURED pill -->
                                 <TextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
@@ -121,12 +148,11 @@
 
                                 <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1"/>
 
-                                <!-- Rating pill -->
                                 <TextView
                                     android:id="@+id/heroRating"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="⭐ 8.5"
+                                    android:text="⭐ 8.9"
                                     android:textColor="@color/gold_star"
                                     android:textSize="11sp"
                                     android:textStyle="bold"
@@ -135,39 +161,39 @@
                                     android:background="@drawable/bg_rating_badge" />
                             </LinearLayout>
 
-                            <!-- Bottom info + buttons -->
+                            <!-- Bottom info + CTA Buttons -->
                             <LinearLayout
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:layout_gravity="bottom"
                                 android:orientation="vertical"
-                                android:paddingHorizontal="16dp"
-                                android:paddingBottom="16dp">
+                                android:paddingHorizontal="18dp"
+                                android:paddingBottom="18dp">
 
                                 <TextView
                                     android:id="@+id/heroTitle"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:text="Featured Title"
+                                    android:text="Featured Movie"
                                     android:textColor="#FFFFFF"
                                     android:textSize="22sp"
                                     android:textStyle="bold"
                                     android:maxLines="2"
                                     android:ellipsize="end"
-                                    android:shadowColor="#AA000000"
+                                    android:shadowColor="#DD000000"
                                     android:shadowDx="0"
                                     android:shadowDy="2"
-                                    android:shadowRadius="8" />
+                                    android:shadowRadius="6" />
 
                                 <TextView
                                     android:id="@+id/heroGenre"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:text="Action • 2024"
+                                    android:text="Action • 2024 • Ultra HD"
                                     android:textColor="#CCFFFFFF"
                                     android:textSize="12sp"
                                     android:layout_marginTop="4dp"
-                                    android:layout_marginBottom="12dp"
+                                    android:layout_marginBottom="14dp"
                                     android:maxLines="1"
                                     android:ellipsize="end" />
 
@@ -179,7 +205,7 @@
                                     <com.google.android.material.button.MaterialButton
                                         android:id="@+id/btnHeroPlay"
                                         android:layout_width="0dp"
-                                        android:layout_height="42dp"
+                                        android:layout_height="44dp"
                                         android:layout_weight="1"
                                         android:text="▶  Watch Now"
                                         android:textSize="13sp"
@@ -192,7 +218,7 @@
                                     <com.google.android.material.button.MaterialButton
                                         android:id="@+id/btnHeroWatchlist"
                                         android:layout_width="0dp"
-                                        android:layout_height="42dp"
+                                        android:layout_height="44dp"
                                         android:layout_weight="1"
                                         android:text="+ Watchlist"
                                         android:textSize="12sp"
@@ -213,7 +239,7 @@
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
                         android:visibility="gone"
-                        android:layout_marginBottom="8dp">
+                        android:layout_marginBottom="12dp">
 
                         <TextView
                             android:layout_width="match_parent"
@@ -228,19 +254,19 @@
                         <androidx.recyclerview.widget.RecyclerView
                             android:id="@+id/rvContinueWatching"
                             android:layout_width="match_parent"
-                            android:layout_height="120dp"
+                            android:layout_height="125dp"
                             android:paddingHorizontal="16dp"
                             android:clipToPadding="false"
                             android:orientation="horizontal"
                             app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
                     </LinearLayout>
 
-                    <!-- Trending Rail -->
+                    <!-- Trending Rail (Rail 0) -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        android:layout_marginBottom="8dp">
+                        android:layout_marginBottom="14dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -265,25 +291,26 @@
                                 android:layout_height="wrap_content"
                                 android:text="See all →"
                                 android:textColor="@color/brand_primary"
-                                android:textSize="12sp" />
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
                         </LinearLayout>
 
                         <androidx.recyclerview.widget.RecyclerView
                             android:id="@+id/rvTrending"
                             android:layout_width="match_parent"
-                            android:layout_height="200dp"
+                            android:layout_height="210dp"
                             android:paddingHorizontal="16dp"
                             android:clipToPadding="false"
                             android:orientation="horizontal"
                             app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
                     </LinearLayout>
 
-                    <!-- Action / Indian Drama Rail -->
+                    <!-- Action / Indian Drama Rail (Rail 1) -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        android:layout_marginBottom="8dp">
+                        android:layout_marginBottom="14dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -298,7 +325,7 @@
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:text="Indian Drama"
+                                android:text="🎭 Indian Drama"
                                 android:textColor="@color/text_primary"
                                 android:textSize="16sp"
                                 android:textStyle="bold" />
@@ -308,25 +335,26 @@
                                 android:layout_height="wrap_content"
                                 android:text="See all →"
                                 android:textColor="@color/brand_primary"
-                                android:textSize="12sp" />
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
                         </LinearLayout>
 
                         <androidx.recyclerview.widget.RecyclerView
                             android:id="@+id/rvAction"
                             android:layout_width="match_parent"
-                            android:layout_height="200dp"
+                            android:layout_height="210dp"
                             android:paddingHorizontal="16dp"
                             android:clipToPadding="false"
                             android:orientation="horizontal"
                             app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
                     </LinearLayout>
 
-                    <!-- Sci-Fi / Hot Short TV Rail -->
+                    <!-- Sci-Fi / Hot Short TV Rail (Rail 2) -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        android:layout_marginBottom="8dp">
+                        android:layout_marginBottom="14dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -341,7 +369,7 @@
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:text="🔥 Hot Short TV"
+                                android:text="⚡ Hot Short TV"
                                 android:textColor="@color/text_primary"
                                 android:textSize="16sp"
                                 android:textStyle="bold" />
@@ -351,25 +379,26 @@
                                 android:layout_height="wrap_content"
                                 android:text="See all →"
                                 android:textColor="@color/brand_primary"
-                                android:textSize="12sp" />
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
                         </LinearLayout>
 
                         <androidx.recyclerview.widget.RecyclerView
                             android:id="@+id/rvSciFi"
                             android:layout_width="match_parent"
-                            android:layout_height="200dp"
+                            android:layout_height="210dp"
                             android:paddingHorizontal="16dp"
                             android:clipToPadding="false"
                             android:orientation="horizontal"
                             app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
                     </LinearLayout>
 
-                    <!-- Bollywood Rail -->
+                    <!-- Bollywood Rail (Rail 3) -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        android:layout_marginBottom="8dp">
+                        android:layout_marginBottom="14dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -384,7 +413,7 @@
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:text="Bollywood"
+                                android:text="🎬 Bollywood Blockbusters"
                                 android:textColor="@color/text_primary"
                                 android:textSize="16sp"
                                 android:textStyle="bold" />
@@ -394,13 +423,14 @@
                                 android:layout_height="wrap_content"
                                 android:text="See all →"
                                 android:textColor="@color/brand_primary"
-                                android:textSize="12sp" />
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
                         </LinearLayout>
 
                         <androidx.recyclerview.widget.RecyclerView
                             android:id="@+id/rvBollywood"
                             android:layout_width="match_parent"
-                            android:layout_height="200dp"
+                            android:layout_height="210dp"
                             android:paddingHorizontal="16dp"
                             android:clipToPadding="false"
                             android:orientation="horizontal"
@@ -464,8 +494,8 @@
                 <EditText
                     android:id="@+id/etSearchQuery"
                     android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:hint="Search movies, series..."
+                    android:layout_height="50dp"
+                    android:hint="Search movies, series, actors..."
                     android:textColor="@color/text_primary"
                     android:textColorHint="@color/text_muted"
                     android:textSize="14sp"
@@ -477,20 +507,20 @@
                     android:singleLine="true" />
 
                 <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
                     android:layout_gravity="center_vertical|start"
-                    android:layout_marginStart="32dp"
+                    android:layout_marginStart="16dp"
                     app:srcCompat="@drawable/ic_search"
                     app:tint="@color/text_muted"
                     android:contentDescription="Search" />
 
                 <ImageView
                     android:id="@+id/btnClearSearch"
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
                     android:layout_gravity="center_vertical|end"
-                    android:layout_marginEnd="32dp"
+                    android:layout_marginEnd="16dp"
                     app:srcCompat="@drawable/ic_close"
                     app:tint="@color/text_secondary"
                     android:visibility="gone"
@@ -525,7 +555,7 @@
                     android:layout_height="64dp"
                     app:srcCompat="@drawable/ic_search"
                     app:tint="@color/text_muted"
-                    android:alpha="0.5"
+                    android:alpha="0.4"
                     android:contentDescription="No results" />
 
                 <TextView
@@ -534,12 +564,13 @@
                     android:text="No results found"
                     android:textColor="@color/text_secondary"
                     android:textSize="16sp"
+                    android:textStyle="bold"
                     android:layout_marginTop="12dp" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Try a different keyword"
+                    android:text="Try a different movie title or genre"
                     android:textColor="@color/text_muted"
                     android:textSize="13sp"
                     android:layout_marginTop="4dp" />
@@ -559,7 +590,7 @@
                 android:layout_height="wrap_content"
                 android:text="My Watchlist"
                 android:textColor="@color/text_primary"
-                android:textSize="20sp"
+                android:textSize="22sp"
                 android:textStyle="bold"
                 android:paddingHorizontal="20dp"
                 android:paddingTop="16dp"
@@ -624,6 +655,7 @@
         app:menu="@menu/bottom_nav_menu"
         app:itemIconTint="@color/nav_item_color"
         app:itemTextColor="@color/nav_item_color"
+        app:labelVisibilityMode="labeled"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
